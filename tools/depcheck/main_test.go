@@ -34,6 +34,8 @@ func TestModuleBoundaries(t *testing.T) {
 		{rootModule + "/tools/bench", benchmarksModule + "/internal/metrics", false},
 		{rootModule + "/examples/search", adapterPath, false},
 		{adapterPath, service, false},
+		{modelsCmdPath, adapterPath, true},
+		{adapterPath, modelsCmdPath, false},
 		{adapterPath + "/examples/search", adapterPath, true},
 		{adapterPath, rootModule + "/pkg/embedding", true},
 		{adapterPath + "/examples/search", service, true},
