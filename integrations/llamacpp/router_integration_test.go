@@ -4,25 +4,19 @@ package llamacpp
 
 import (
 	"math"
-	"net/http"
 	"os"
 	"testing"
-	"time"
 )
 
-// Use the pinned files and preset in docs/router-research.md on a dedicated router.
+// See "Router integration tests" in the adapter README for the required routes.
 func TestRouterRoundTrip(t *testing.T) {
 	base := os.Getenv("LLAMA_ROUTER_URL")
 	if base == "" {
-		t.Skip("set LLAMA_ROUTER_URL to a running E0 router")
+		t.Skip("set LLAMA_ROUTER_URL to a dedicated test router")
 	}
-	shared := &http.Client{Timeout: 90 * time.Second}
-	defer shared.CloseIdleConnections()
+	api := testClient(t, base)
 	ctx := t.Context()
-	a, err := New(ctx, Config{
-		BaseURL: base, HTTPClient: shared, Model: "bge-m3", Dimensions: 1024, ContextTokens: 2048,
-		Revision: "test-bge",
-	})
+	a, err := api.Embedding(ctx, ModelConfig{Model: "bge-m3"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,13 +25,18 @@ func TestRouterRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := New(ctx, Config{
-		BaseURL: base, HTTPClient: shared, Model: "nomic-embed-text", Dimensions: 768, ContextTokens: 2048,
-		Revision:       "test-nomic",
+	b, err := api.Embedding(ctx, ModelConfig{
+		Model:          "nomic-embed-text",
 		DocumentPrefix: "search_document: ", QueryPrefix: "search_query: ",
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+	if m := a.Model(); m.Dimensions != 1024 || m.ContextTokens != 2048 {
+		t.Fatalf("unexpected BGE metadata: %+v", m)
+	}
+	if m := b.Model(); m.Dimensions != 768 || m.ContextTokens != 2048 {
+		t.Fatalf("unexpected Nomic metadata: %+v", m)
 	}
 	if _, err := b.Embed(ctx, []string{b.Model().QueryPrefix + input[0], b.Model().DocumentPrefix + input[1]}); err != nil {
 		t.Fatal(err)

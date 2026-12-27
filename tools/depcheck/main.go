@@ -17,6 +17,7 @@ const (
 	rootModule       = "github.com/tryemys/emys/v2"
 	demoModule       = "github.com/tryemys/emys-demo"
 	adapterPath      = rootModule + "/integrations/llamacpp"
+	modelsCmdPath    = adapterPath + "/cmd/emys-models"
 	benchmarksModule = "github.com/tryemys/emys-benchmark"
 	contextcheckPath = rootModule + "/internal/contextcheck"
 )
@@ -104,6 +105,7 @@ var architectureRules = []architectureRule{
 	repositoryRule(rootModule + "/pkg/document"),
 	repositoryRule(rootModule + "/pkg/embedding"),
 	repositoryRule(adapterPath, rootModule+"/pkg/embedding"),
+	repositoryRule(modelsCmdPath, adapterPath),
 	repositoryRule(rootModule+"/pkg/filter", rootModule+"/internal/fnv"),
 	repositoryRule(rootModule+"/pkg/fts", rootModule+"/pkg/document", rootModule+"/pkg/posting"),
 	repositoryRule(
@@ -335,7 +337,7 @@ func checkImportRules(pkgs []listedPackage) []violation {
 
 func allowedImport(owner, imp string, allowedPrefixes []string) bool {
 	if packageMatches(imp, adapterPath) {
-		return imp == adapterPath && packageMatches(owner, adapterPath+"/examples")
+		return imp == adapterPath && (owner == modelsCmdPath || packageMatches(owner, adapterPath+"/examples"))
 	}
 	if packageMatches(imp, demoModule) || packageMatches(imp, benchmarksModule) {
 		return false

@@ -28,4 +28,4 @@ go run ./examples/client-library/vector/nearest-neighbors -representation=int8
 - [Search precomputed embeddings](semantic/search-precomputed-embeddings/main.go) or [persist and reopen them](semantic/persist-precomputed-embeddings/main.go)
 - [Build an Int8 segment](semantic/int8-segment/main.go)
 - [Search nearest vectors with HNSW](vector/nearest-neighbors/main.go)
-- [Search help articles](../../integrations/llamacpp/examples/help-center-search/main.go) with a [running llama-server](../../integrations/llamacpp/README.md#run)
+- [Search help articles](../../integrations/llamacpp/examples/help-center-search/main.go) with a [running llama-server](../../integrations/llamacpp/README.md#starting-llama-server) and the [exact model ID](../../integrations/llamacpp/README.md#choosing-a-model).

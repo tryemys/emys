@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/tryemys/emys/v2/integrations/llamacpp"
 	"github.com/tryemys/emys/v2/pkg/document"
@@ -10,12 +11,11 @@ import (
 )
 
 func main() {
-	ctx := context.Background()
-	client, err := llamacpp.New(ctx, llamacpp.Config{
-		BaseURL:  "http://127.0.0.1:8080",
-		Model:    "bge-m3",
-		Revision: "example-v1", // This example rebuilds its in-memory index on every run.
-	})
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	api, err := llamacpp.New("http://127.0.0.1:8080")
+	must(err)
+	client, err := api.Embedding(ctx, llamacpp.ModelConfig{Model: "bge-m3"})
 	must(err)
 
 	config, err := service.DefaultConfig(client.Model())
